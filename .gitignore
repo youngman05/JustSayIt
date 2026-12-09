@@ -1,0 +1,65 @@
+# Local tooling and editor state
+.serena/
+.brv
+.brv/
+.codex/
+.claude/
+.gemini/
+.idea/
+.vscode/
+*.iml
+*.log
+.DS_Store
+Thumbs.db
+
+# Local agent instructions and working notes
+AGENTS.md
+CLAUDE.md
+GEMINI.md
+progress.md
+findings.md
+[Tt]ask[_ ][Pp]lan.md
+
+# Python environments and generated desktop bundles
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.build-venv/
+build/
+dist/
+*.spec
+
+# Flutter and Android generated files
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.gradle/
+.kotlin/
+.cxx/
+local.properties
+GeneratedPluginRegistrant.java
+mobile/ios/
+
+# Private settings, signing keys, and pairing credentials
+.env
+.env.*
+!.env.example
+key.properties
+*.keystore
+*.jks
+desktop.json
+*.pem
+*.p12
+
+# Publish installable bundles as GitHub Release assets
+*.apk
+*.aab
+*.exe
+*.zip
+releases/
+
+# Local diagnostic captures (may contain pairing information)
+/timeout-*.png
+/tmp-phone*.png

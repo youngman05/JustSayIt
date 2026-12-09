@@ -1,0 +1,4 @@
+Pillow>=10.0
+PyAutoGUI>=0.9.54
+Pyperclip>=1.8
+qrcode[pil]>=7.4
