@@ -120,6 +120,7 @@ class SavedServer {
 class SavedServerStore {
   static const _key = 'just_say_it.saved_server';
   static const _autoEnterKey = 'just_say_it.auto_enter';
+  static const _keyboardSendKey = 'just_say_it.keyboard_send';
 
   Future<bool> loadAutoEnter() async {
     final preferences = await SharedPreferences.getInstance();
@@ -129,6 +130,16 @@ class SavedServerStore {
   Future<void> saveAutoEnter(bool enabled) async {
     final preferences = await SharedPreferences.getInstance();
     await preferences.setBool(_autoEnterKey, enabled);
+  }
+
+  Future<bool> loadKeyboardSend() async {
+    final preferences = await SharedPreferences.getInstance();
+    return preferences.getBool(_keyboardSendKey) ?? false;
+  }
+
+  Future<void> saveKeyboardSend(bool enabled) async {
+    final preferences = await SharedPreferences.getInstance();
+    await preferences.setBool(_keyboardSendKey, enabled);
   }
 
   Future<SavedServer?> load() async {

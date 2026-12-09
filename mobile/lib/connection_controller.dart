@@ -37,6 +37,7 @@ class ConnectionController extends ChangeNotifier with WidgetsBindingObserver {
   int _connectionGeneration = 0;
   bool _manualDisconnect = false;
   bool _autoEnter = true;
+  bool _keyboardSend = false;
   bool _syncEnabled = true;
   bool _bluetoothEnabled = false;
   bool _connectInProgress = false;
@@ -52,6 +53,7 @@ class ConnectionController extends ChangeNotifier with WidgetsBindingObserver {
   ConnectionStatus get status => _status;
   SavedServer? get server => _server;
   bool get autoEnter => _autoEnter;
+  bool get keyboardSend => _keyboardSend;
   bool get syncEnabled => _syncEnabled;
   bool get isSending => _pendingMessageId != null;
   String? get error => _error;
@@ -63,6 +65,7 @@ class ConnectionController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> initialize() async {
     _server = await _store.load();
     _autoEnter = await _store.loadAutoEnter();
+    _keyboardSend = await _store.loadKeyboardSend();
     if (_disposed) return;
     WidgetsBinding.instance.addObserver(this);
     _bluetoothStateSubscription = _bluetoothStateChanges.listen(
@@ -80,6 +83,15 @@ class ConnectionController extends ChangeNotifier with WidgetsBindingObserver {
     notifyListeners();
     unawaited(_store.saveAutoEnter(value).catchError((Object error) {
       debugPrint('JustSayIt could not save auto-enter setting: $error');
+    }));
+  }
+
+  void setKeyboardSend(bool value) {
+    if (_keyboardSend == value) return;
+    _keyboardSend = value;
+    notifyListeners();
+    unawaited(_store.saveKeyboardSend(value).catchError((Object error) {
+      debugPrint('JustSayIt could not save keyboard-send setting: $error');
     }));
   }
 

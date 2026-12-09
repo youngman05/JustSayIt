@@ -13,8 +13,10 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.view.ViewGroup
 
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterView
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
@@ -30,6 +32,7 @@ class MainActivity : FlutterActivity() {
         private const val CONTROL_CHANNEL = "justsayit/bluetooth"
         private const val EVENTS_CHANNEL = "justsayit/bluetooth_events"
         private const val ADAPTER_EVENTS_CHANNEL = "justsayit/bluetooth_adapter_events"
+        private const val KEYBOARD_SEND_CHANNEL = "justsayit/keyboard_send"
         private const val REQUEST_BLUETOOTH = 4101
         private const val DEFAULT_RFCOMM_CHANNEL = 10
         private const val MAX_MESSAGE_BYTES = 64 * 1024
@@ -44,6 +47,9 @@ class MainActivity : FlutterActivity() {
     private var socket: BluetoothSocket? = null
     private var connectionGeneration = 0
     private var pendingPermissionResult: MethodChannel.Result? = null
+    private var keyboardSendChannel: MethodChannel? = null
+    private var keyboardInputProxy: KeyboardSendInputProxy? = null
+    private var keyboardSendEnabled = false
     private val bluetoothStateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != BluetoothAdapter.ACTION_STATE_CHANGED) return
@@ -60,8 +66,45 @@ class MainActivity : FlutterActivity() {
         }
     }
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val flutterView = findViewById<FlutterView>(FLUTTER_VIEW_ID) ?: return
+        val content = findViewById<ViewGroup>(android.R.id.content)
+        val original = content.getChildAt(0) ?: return
+        content.removeView(original)
+        val proxy = KeyboardSendInputProxy(this, flutterView) { source ->
+            keyboardSendChannel?.invokeMethod("submit", mapOf("source" to source))
+        }
+        proxy.addView(original, ViewGroup.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.MATCH_PARENT,
+        ))
+        keyboardInputProxy = proxy
+        setContentView(proxy)
+        proxy.setSendEnabled(keyboardSendEnabled)
+    }
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        keyboardSendChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger, KEYBOARD_SEND_CHANNEL,
+        ).also { channel ->
+            channel.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "setEnabled" -> {
+                        val enabled = call.arguments as? Boolean
+                        if (enabled == null) {
+                            result.error("invalid_arguments", "enabled must be a boolean", null)
+                        } else {
+                            keyboardSendEnabled = enabled
+                            keyboardInputProxy?.setSendEnabled(enabled)
+                            result.success(null)
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        }
 
         EventChannel(flutterEngine.dartExecutor.binaryMessenger, EVENTS_CHANNEL)
             .setStreamHandler(object : EventChannel.StreamHandler {
@@ -351,6 +394,10 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onDestroy() {
+        keyboardInputProxy?.setSendEnabled(false)
+        keyboardInputProxy = null
+        keyboardSendChannel?.setMethodCallHandler(null)
+        keyboardSendChannel = null
         adapterEventSink = null
         unregisterBluetoothStateReceiver()
         closeSocket()

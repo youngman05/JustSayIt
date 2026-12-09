@@ -22,6 +22,38 @@ void main() {
     }
   });
 
+  test('keyboard-send defaults off without inheriting the old auto-send',
+      () async {
+    for (final oldAutoSend in <bool>[false, true]) {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'just_say_it.auto_send': oldAutoSend,
+      });
+
+      expect(await SavedServerStore().loadKeyboardSend(), isFalse);
+    }
+  });
+
+  test('keyboard-send persists independently of auto-enter and pairing',
+      () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final store = SavedServerStore();
+
+    await store.saveKeyboardSend(true);
+    expect(await SavedServerStore().loadKeyboardSend(), isTrue);
+    expect(await store.loadAutoEnter(), isTrue);
+    await store.saveAutoEnter(false);
+    expect(await store.loadKeyboardSend(), isTrue);
+    await store.clear();
+    expect(await store.loadKeyboardSend(), isTrue);
+    expect(await store.loadAutoEnter(), isFalse);
+    await store.saveKeyboardSend(false);
+    expect(await SavedServerStore().loadKeyboardSend(), isFalse);
+    expect(await store.loadAutoEnter(), isFalse);
+
+    final preferences = await SharedPreferences.getInstance();
+    expect(preferences.getBool('just_say_it.keyboard_send'), isFalse);
+  });
+
   test('paired desktop persists only Bluetooth pairing fields', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final store = SavedServerStore();

@@ -18,6 +18,7 @@ const _server = SavedServer(
 class _FakeStore extends SavedServerStore {
   SavedServer? savedServer = _server;
   bool autoEnter = true;
+  bool keyboardSend = false;
 
   @override
   Future<SavedServer?> load() async => savedServer;
@@ -33,6 +34,12 @@ class _FakeStore extends SavedServerStore {
 
   @override
   Future<void> saveAutoEnter(bool enabled) async => autoEnter = enabled;
+
+  @override
+  Future<bool> loadKeyboardSend() async => keyboardSend;
+
+  @override
+  Future<void> saveKeyboardSend(bool enabled) async => keyboardSend = enabled;
 }
 
 class _FakeBluetoothTransport extends BluetoothTransport {
@@ -283,6 +290,38 @@ void main() {
     harness.controller.sendText('输入后回车');
     await tester.pump();
     expect(harness.active.textMessages.last['auto_enter'], isTrue);
+  });
+
+  testWidgets('keyboard-send loads and persists without changing auto-enter',
+      (tester) async {
+    final harness = _Harness();
+    expect(harness.controller.keyboardSend, isFalse);
+    harness.store.keyboardSend = true;
+    harness.store.autoEnter = false;
+    await harness.connect(tester);
+
+    expect(harness.controller.keyboardSend, isTrue);
+    expect(harness.controller.autoEnter, isFalse);
+    var notifications = 0;
+    harness.controller.addListener(() => notifications++);
+    harness.controller.setKeyboardSend(true);
+    expect(notifications, 0);
+    harness.controller.setKeyboardSend(false);
+    await tester.pump();
+    expect(notifications, 1);
+    expect(harness.controller.keyboardSend, isFalse);
+    expect(harness.store.keyboardSend, isFalse);
+    expect(harness.controller.autoEnter, isFalse);
+    expect(harness.active.textMessages, isEmpty);
+
+    harness.controller.setKeyboardSend(true);
+    harness.controller.setAutoEnter(true);
+    await tester.pump();
+    expect(harness.controller.keyboardSend, isTrue);
+    expect(harness.store.keyboardSend, isTrue);
+    harness.controller.sendText('两个设置相互独立');
+    await tester.pump();
+    expect(harness.active.textMessages.single['auto_enter'], isTrue);
   });
 
   testWidgets('send failure leaves no successful ACK and never auto-resends',

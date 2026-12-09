@@ -1,7 +1,7 @@
 name: just_say_it_mobile
 description: Android companion app for sending phone voice input to a paired desktop.
 publish_to: "none"
-version: 0.2.0+2
+version: 0.3.0+3
 
 environment:
   sdk: ">=3.3.0 <4.0.0"
