@@ -2,7 +2,7 @@
 
 Flutter Android 客户端通过二维码保存电脑连接凭据，使用 Bluetooth Classic RFCOMM 直连 Windows。首次使用前，在系统设置中完成手机与电脑的蓝牙配对，再从 App 右上角“连接设置”扫描电脑二维码。之后启动时自动连接，断线后重试。
 
-安装包及双端使用说明见 [项目 README](../README.md) 和 [Releases](https://github.com/youngman05/JustSayIt/releases/latest)。当前已发布的应用版本为 `0.2.0+2`，Android 包名为 `com.justsayit.app`。下述界面重设计与键盘发送改进属于 **Unreleased（未发布）**。
+安装包及双端使用说明见 [项目 README](../README.md) 和 [Releases](https://github.com/youngman05/JustSayIt/releases/latest)。当前已发布的应用版本为 `0.3.0+3`，Android 包名为 `com.justsayit.app`，包含下述界面重设计与键盘发送改进。公开 APK 可覆盖升级 0.2.0，保留有效配对与已有设置。
 
 ## 输入与撤回
 
