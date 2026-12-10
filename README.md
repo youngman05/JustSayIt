@@ -11,6 +11,14 @@
 - **撤回上次输入**：电脑回执成功后清空手机文本框，点击撤回可把最近一次清空的原文恢复到手机。
 - **保留草稿**：发送失败或回执超时保留文字；等待回执期间禁止重复发送。
 
+## 手机端界面
+
+手机端主界面，展示电脑连接状态、文本输入与发送偏好设置（未发布版本）。
+
+<p align="center">
+  <img src="docs/images/mobile-home.jpg" alt="JustSayIt 手机端主界面：电脑连接状态、文本输入框、发送按钮与发送偏好设置" width="360">
+</p>
+
 ## 下载与安装
 
 在 [Releases](https://github.com/youngman05/JustSayIt/releases/latest) 下载：
